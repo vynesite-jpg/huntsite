@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Webly — Find the right website for almost anything</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          display: ['"Instrument Serif"', 'serif'],
+        },
+      },
+    },
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  html { -webkit-font-smoothing: antialiased; }
+  body { font-family: 'Inter', sans-serif; }
+  .serif { font-family: 'Instrument Serif', serif; letter-spacing: -0.01em; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
+  .dark ::-webkit-scrollbar-thumb { background: #292524; }
+
+  .card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .card:hover { transform: translateY(-2px); }
+
+  .fade { animation: fade .45s ease both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .grid-mask {
+    background-image:
+      linear-gradient(to right, rgba(120,113,108,.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120,113,108,.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+  }
+  .dark .grid-mask {
+    background-image:
+      linear-gradient(to right, rgba(214,211,209,.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(214,211,209,.06) 1px, transparent 1px);
+  }
+
+  .chip {
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+
+  input:focus { outline: none; }
+
+  /* subtle highlight on match */
+  mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; }
+  .dark mark { background: #78350f; color: #fef3c7; }
+</style>
+</head>
+<body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
+
+<!-- NAV -->
+<header class="sticky top-0 z-50 border-b border-stone-200/70 dark:border-stone-800/70 bg-stone-50/80 dark:bg-stone-950/80 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-md bg-orange-600 grid place-items-center text-white font-bold shadow-sm">W</div>
+      <span class="font-bold tracking-tight text-lg">Webly</span>
+      <span class="hidden sm:inline text-xs px-2 py-0.5 rounded-full bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400 ml-1">beta</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-stone-600 dark:text-stone-400">
+      <a href="#categories" class="hover:text-stone-900 dark:hover:text-white transition">Categories</a>
+      <a href="#directory" class="hover:text-stone-900 dark:hover:text-white transition">Directory</a>
+      <a href="#popular" class="hover:text-stone-900 dark:hover:text-white transition">Popular</a>
+      <a href="#submit" class="hover:text-stone-900 dark:hover:text-white transition">Submit</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button id="themeToggle" aria-label="Toggle theme" class="w-9 h-9 grid place-items-center rounded-md border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-900 transition">
+        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="#submit" class="hidden sm:inline-flex items-center text-sm font-medium px-3.5 h-9 rounded-md bg-stone-900 dark:bg-white text-white dark:text-stone-900 hover:opacity-90 transition">Submit a site</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 grid-mask pointer-events-none"></div>
+  <div class="relative max-w-5xl mx-auto px-5 md:px-8 pt-16 md:pt-24 pb-10 text-center">
+    <div class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/60 text-stone-600 dark:text-stone-400 mb-6">
+      <span class="w-1.5 h-1.5 rounded-full bg-orange-600 animate-pulse"></span>
+      A hand-curated directory of 2,400+ useful websites
+    </div>
+    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
+      Find the right website for<br class="hidden sm:block" />
+      <span class="serif italic font-normal text-orange-600">almost anything.</span>
+    </h1>
+    <p class="mt-5 max-w-xl mx-auto text-stone-600 dark:text-stone-400 text-base md:text-lg leading-relaxed">
+      Skip the endless Googling. Search what you need — free stock videos, an invoice generator, a CSS gradient tool — and jump straight to the best site for the job.
+    </p>
+
+    <!-- SEARCH -->
+    <div class="mt-8 max-w-2xl mx-auto">
+      <div class="relative group">
+        <div class="absolute inset-0 rounded-xl bg-orange-600/10 blur-xl opacity-0 group-focus-within:opacity-100 transition"></div>
+        <div class="relative flex items-center gap-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl px-4 md:px-5 h-14 md:h-16 shadow-sm focus-within:border-stone-400 dark:focus-within:border-stone-600 focus-within:shadow-md transition">
+          <svg class="w-5 h-5 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" type="text" placeholder="Try “free stock video” or “convert PDF”…" class="w-full bg-transparent text-base md:text-lg placeholder:text-stone-400 dark:placeholder:text-stone-500" />
+          <kbd class="hidden md:inline-flex items-center gap-1 text-[11px] font-medium text-stone-500 border border-stone-200 dark:border-stone-700 rounded px-1.5 py-0.5">⌘ K</kbd>
+        </div>
+      </div>
+
+      <!-- Suggestion chips -->
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        <span class="text-xs text-stone-500 mr-1 self-center">Popular:</span>
+        <button class="suggest chip text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-orange-600 hover:text-orange-600">free video</button>
+        <button class="suggest chip text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-orange-600 hover:text-orange-600">learn to code</button>
+        <button class="suggest chip text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-orange-600 hover:text-orange-600">remove background</button>
+        <button class="suggest chip text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-orange-600 hover:text-orange-600">ai writing</button>
+        <button class="suggest chip text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-orange-600 hover:text-orange-600">invoice</button>
+        <button class="suggest chip text-xs font-medium px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-orange-600 hover:text-orange-600">icons</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="mt-14 grid grid-cols-3 max-w-xl mx-auto text-center divide-x divide-stone-200 dark:divide-stone-800">
+      <div class="px-2">
+        <div class="text-2xl font-bold">2,400+</div>
+        <div class="text-xs text-stone-500 mt-1">Curated sites</div>
+      </div>
+      <div class="px-2">
+        <div class="text-2xl font-bold">42</div>
+        <div class="text-xs text-stone-500 mt-1">Categories</div>
+      </div>
+      <div class="px-2">
+        <div class="text-2xl font-bold">Weekly</div>
+        <div class="text-xs text-stone-500 mt-1">Updates</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY TABS -->
+<section id="categories" class="border-y border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-4 overflow-x-auto">
+    <div id="tabs" class="flex items-center gap-2 min-w-max"></div>
+  </div>
+</section>
+
+<!-- DIRECTORY -->
+<section id="directory" class="max-w-7xl mx-auto px-5 md:px-8 py-14">
+  <div class="flex items-end justify-between mb-8 flex-wrap gap-4">
+    <div>
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">Directory</h2>
+      <p id="resultsInfo" class="text-sm text-stone-500 mt-1">Showing all sites</p>
+    </div>
+    <div class="flex items-center gap-2 text-sm">
+      <label for="sort" class="text-stone-500">Sort by</label>
+      <select id="sort" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md px-2.5 py-1.5 text-sm">
+        <option value="popular">Popular</option>
+        <option value="az">A → Z</option>
+        <option value="new">Recently added</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+  <div id="empty" class="hidden text-center py-20">
+    <div class="text-5xl mb-3">🧭</div>
+    <h3 class="text-xl font-semibold">No results yet</h3>
+    <p class="text-stone-500 mt-1">Try a different keyword or browse a category above.</p>
+  </div>
+</section>
+
+<!-- POPULAR SEARCHES -->
+<section id="popular" class="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-16">
+    <div class="max-w-2xl mb-10">
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">What people search for</h2>
+      <p class="text-stone-500 mt-2">Common problems people bring to Webly — click any to jump right in.</p>
+    </div>
+    <div id="popularGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+</section>
+
+<!-- SUBMIT / CTA -->
+<section id="submit" class="max-w-7xl mx-auto px-5 md:px-8 py-20">
+  <div class="relative overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-8 md:p-14">
+    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-orange-600/10 blur-3xl"></div>
+    <div class="relative max-w-2xl">
+      <div class="text-xs font-medium uppercase tracking-widest text-orange-600 mb-3">Know a great site?</div>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Help make the web easier to navigate.</h2>
+      <p class="text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">Webly is community-curated. If you use a website that solves a real problem, submit it. We review every entry to keep the directory high-signal and free of clutter.</p>
+      <form class="mt-6 flex flex-col sm:flex-row gap-3">
+        <input type="url" placeholder="https://example.com" class="flex-1 bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-md px-4 h-12 text-base" />
+        <button type="button" class="h-12 px-6 rounded-md bg-orange-600 text-white font-medium hover:bg-orange-700 transition">Submit site</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-stone-200 dark:border-stone-800">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+    <div class="col-span-2 md:col-span-1">
+      <div class="flex items-center gap-2 font-bold">
+        <div class="w-7 h-7 rounded-md bg-orange-600 grid place-items-center text-white text-sm">W</div>
+        Webly
+      </div>
+      <p class="text-stone-500 mt-3 max-w-xs">The internet's directory. Whatever you need online, find it here.</p>
+    </div>
+    <div>
+      <div class="font-semibold mb-3">Explore</div>
+      <ul class="space-y-2 text-stone-500">
+        <li><a href="#directory" class="hover:text-stone-900 dark:hover:text-white">Directory</a></li>
+        <li><a href="#categories" class="hover:text-stone-900 dark:hover:text-white">Categories</a></li>
+        <li><a href="#popular" class="hover:text-stone-900 dark:hover:text-white">Popular</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-semibold mb-3">Community</div>
+      <ul class="space-y-2 text-stone-500">
+        <li><a href="#submit" class="hover:text-stone-900 dark:hover:text-white">Submit a site</a></li>
+        <li><a href="#" class="hover:text-stone-900 dark:hover:text-white">Newsletter</a></li>
+        <li><a href="#" class="hover:text-stone-900 dark:hover:text-white">Twitter / X</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-semibold mb-3">Legal</div>
+      <ul class="space-y-2 text-stone-500">
+        <li><a href="#" class="hover:text-stone-900 dark:hover:text-white">Privacy</a></li>
+        <li><a href="#" class="hover:text-stone-900 dark:hover:text-white">Terms</a></li>
+        <li><a href="#" class="hover:text-stone-900 dark:hover:text-white">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-stone-200 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 py-6 flex items-center justify-between text-xs text-stone-500">
+      <span>© 2025 Webly. Made for a saner internet.</span>
+      <span>v1.0 — beta</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---- THEME ----
+  const themeToggle = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  const stored = localStorage.getItem('theme');
+  if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    root.classList.add('dark');
+  }
+  themeToggle.addEventListener('click', () => {
+    root.classList.toggle('dark');
+    localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+  });
+
+  // ---- DATA ----
+  const categories = [
+    { id: 'all', label: 'All', icon: '✦' },
+    { id: 'design', label: 'Design & Creative', icon: '◐' },
+    { id: 'dev', label: 'Development', icon: '❮❯' },
+    { id: 'ai', label: 'AI Tools', icon: '✧' },
+    { id: 'productivity', label: 'Productivity', icon: '◆' },
+    { id: 'learning', label: 'Learning', icon: '❋' },
+    { id: 'media', label: 'Media & Video', icon: '▶' },
+    { id: 'free', label: 'Free Resources', icon: '☆' },
+    { id: 'utilities', label: 'Utilities', icon: '⚙' },
+    { id: 'writing', label: 'Writing', icon: '✎' },
+  ];
+
+  const sites = [
+    // Design
+    { name: 'Figma', url: 'figma.com', desc: 'Collaborative interface & product design in the browser.', category: 'design', tags: ['ui','ux','prototype','design','free'] },
+    { name: 'Coolors', url: 'coolors.co', desc: 'Generate beautiful color palettes in seconds.', category: 'design', tags: ['colors','palette','design','free'] },
+    { name: 'Dribbble', url: 'dribbble.com', desc: 'Discover design inspiration and portfolios.', category: 'design', tags: ['inspiration','portfolio','design'] },
+    { name: 'Unsplash', url: 'unsplash.com', desc: 'Beautiful, free high-resolution photos.', category: 'free', tags: ['photos','images','free','stock'] },
+    { name: 'Pexels', url: 'pexels.com', desc: 'Free stock photos and videos shared by creators.', category: 'free', tags: ['photos','videos','free','stock','video'] },
+    { name: 'Remove.bg', url: 'remove.bg', desc: 'Remove image backgrounds automatically in seconds.', category: 'utilities', tags: ['image','background','remove','ai'] },
+    { name: 'Icons8', url: 'icons8.com', desc: 'Icons, illustrations and photos for any project.', category: 'design', tags: ['icons','illustrations','design','free'] },
+
+    // Dev
+    { name: 'GitHub', url: 'github.com', desc: 'Where the world builds software together.', category: 'dev', tags: ['code','git','repos','development'] },
+    { name: 'Stack Overflow', url: 'stackoverflow.com', desc: 'Q&A community for developers of every level.', category: 'dev', tags: ['coding','answers','help','development'] },
+    { name: 'MDN Web Docs', url: 'developer.mozilla.org', desc: 'The definitive reference for web technologies.', category: 'dev', tags: ['docs','html','css','javascript','web'] },
+    { name: 'CodePen', url: 'codepen.io', desc: 'Front-end playground for HTML, CSS and JS demos.', category: 'dev', tags: ['code','playground','html','css','js'] },
+    { name: 'CSS Gradient', url: 'cssgradient.io', desc: 'Generate CSS gradients with a visual editor.', category: 'dev', tags: ['css','gradient','tool','design'] },
+
+    // AI
+    { name: 'ChatGPT', url: 'chat.openai.com', desc: 'Conversational AI assistant for writing, coding and more.', category: 'ai', tags: ['ai','chat','writing','assistant'] },
+    { name: 'Claude', url: 'claude.ai', desc: 'Thoughtful AI assistant by Anthropic for long-form tasks.', category: 'ai', tags: ['ai','chat','writing','assistant'] },
+    { name: 'Perplexity', url: 'perplexity.ai', desc: 'An AI answer engine with sources you can trust.', category: 'ai', tags: ['ai','search','research'] },
+    { name: 'Midjourney', url: 'midjourney.com', desc: 'Generate striking images from text prompts.', category: 'ai', tags: ['ai','image','art','generator'] },
+
+    // Productivity
+    { name: 'Notion', url: 'notion.so', desc: 'Notes, docs, tasks and wikis — all in one workspace.', category: 'productivity', tags: ['notes','wiki','docs','tasks'] },
+    { name: 'Todoist', url: 'todoist.com', desc: 'A simple, powerful to-do list that keeps you on track.', category: 'productivity', tags: ['tasks','todo','list','planning'] },
+    { name: 'Cal.com', url: 'cal.com', desc: 'Open-source scheduling for busy humans and teams.', category: 'productivity', tags: ['scheduling','calendar','meetings'] },
+    { name: 'Trello', url: 'trello.com', desc: 'Visual boards for organising projects and workflows.', category: 'productivity', tags: ['kanban','tasks','team'] },
+
+    // Learning
+    { name: 'freeCodeCamp', url: 'freecodecamp.org', desc: 'Learn to code — free full-stack curriculum with certificates.', category: 'learning', tags: ['coding','learn','free','tutorial','learn to code'] },
+    { name: 'Khan Academy', url: 'khanacademy.org', desc: 'Free world-class education for anyone, anywhere.', category: 'learning', tags: ['learn','education','free','math','science'] },
+    { name: 'Coursera', url: 'coursera.org', desc: 'Online courses from top universities and companies.', category: 'learning', tags: ['courses','learning','university'] },
+    { name: 'MDN Learn', url: 'developer.mozilla.org/en-US/docs/Learn', desc: 'Structured tutorials for learning web development.', category: 'learning', tags: ['learn to code','web','tutorial'] },
+
+    // Media
+    { name: 'YouTube', url: 'youtube.com', desc: 'Videos, music, tutorials and creators of every kind.', category: 'media', tags: ['video','watch','music','tutorials'] },
+    { name: 'Coverr', url: 'coverr.co', desc: 'Free stock video clips for your website or project.', category: 'free', tags: ['video','stock','free'] },
+    { name: 'Pixabay', url: 'pixabay.com', desc: 'Free images, videos, music and vectors.', category: 'free', tags: ['photos','video','free','stock'] },
+    { name: 'Spotify', url: 'spotify.com', desc: 'Music streaming and podcasts for the world.', category: 'media', tags: ['music','audio','podcasts'] },
+
+    // Utilities
+    { name: 'TinyPNG', url: 'tinypng.com', desc: 'Compress images smartly without losing quality.', category: 'utilities', tags: ['image','compress','optimize'] },
+    { name: 'CloudConvert', url: 'cloudconvert.com', desc: 'Convert files between hundreds of formats online.', category: 'utilities', tags: ['convert','pdf','files','tool'] },
+    { name: 'ILovePDF', url: 'ilovepdf.com', desc: 'Merge, split, compress and convert PDF files.', category: 'utilities', tags: ['pdf','convert','tool'] },
+    { name: 'Invoice Generator', url: 'invoice-generator.com', desc: 'Create and download professional invoices instantly.', category: 'utilities', tags: ['invoice','freelance','pdf'] },
+    { name: 'TempMail', url: 'temp-mail.org', desc: 'Disposable email addresses for sign-ups you don\'t trust.', category: 'utilities', tags: ['email','privacy','temp'] },
+    { name: 'WeTransfer', url: 'wetransfer.com', desc: 'Send large files simply, without an account.', category: 'utilities', tags: ['files','transfer','send'] },
+
+    // Writing
+    { name: 'Grammarly', url: 'grammarly.com', desc: 'AI-powered writing assistant for grammar and clarity.', category: 'writing', tags: ['writing','grammar','editor','ai writing'] },
+    { name: 'Hemingway Editor', url: 'hemingwayapp.com', desc: 'Make your writing bold and clear.', category: 'writing', tags: ['writing','editor','clarity','ai writing'] },
+    { name: 'Substack', url: 'substack.com', desc: 'Publish a newsletter — get paid by readers directly.', category: 'writing', tags: ['newsletter','publishing','writing'] },
+
+    // More
+    { name: 'Are.na', url: 'are.na', desc: 'A calmer, more thoughtful place to collect and connect ideas.', category: 'design', tags: ['inspiration','curation','moodboard'] },
+    { name: 'Wayback Machine', url: 'web.archive.org', desc: 'Explore over 800 billion archived web pages.', category: 'utilities', tags: ['archive','history','web'] },
+    { name: 'Regex101', url: 'regex101.com', desc: 'Build, test and debug regular expressions online.', category: 'dev', tags: ['regex','tool','development'] },
+  ];
+
+  const popular = [
+    { q: 'free stock video', label: 'Free stock video', desc: 'Royalty-free clips for your next project.' },
+    { q: 'remove background', label: 'Remove image background', desc: 'Get a clean transparent PNG in seconds.' },
+    { q: 'invoice', label: 'Create an invoice', desc: 'Send a professional invoice in minutes.' },
+    { q: 'learn to code', label: 'Learn to code from zero', desc: 'Free curriculums that actually work.' },
+    { q: 'convert pdf', label: 'Convert or edit a PDF', desc: 'Merge, split, compress and export.' },
+    { q: 'ai writing', label: 'Write with AI', desc: 'Assistants that help you sound clearer.' },
+    { q: 'icons', label: 'Find icons or illustrations', desc: 'Thousands of assets, ready to use.' },
+    { q: 'color', label: 'Pick a color palette', desc: 'Generate matching brand palettes.' },
+    { q: 'schedule', label: 'Schedule a meeting', desc: 'Share your calendar without the back-and-forth.' },
+  ];
+
+  // ---- RENDER TABS ----
+  const tabsEl = document.getElementById('tabs');
+  let activeCat = 'all';
+  categories.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.dataset.cat = c.id;
+    btn.className = 'chip whitespace-nowrap text-sm font-medium px-3.5 py-2 rounded-full border';
+    btn.innerHTML = `<span class="mr-1.5 opacity-60">${c.icon}</span>${c.label}`;
+    btn.addEventListener('click', () => {
+      activeCat = c.id;
+      updateTabs();
+      render();
+    });
+    tabsEl.appendChild(btn);
+  });
+  function updateTabs() {
+    [...tabsEl.children].forEach((b) => {
+      if (b.dataset.cat === activeCat) {
+        b.className = 'chip whitespace-nowrap text-sm font-medium px-3.5 py-2 rounded-full border border-stone-900 dark:border-white bg-stone-900 dark:bg-white text-white dark:text-stone-900';
+      } else {
+        b.className = 'chip whitespace-nowrap text-sm font-medium px-3.5 py-2 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-600';
+      }
+    });
+  }
+  updateTabs();
+
+  // ---- RENDER GRID ----
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const info = document.getElementById('resultsInfo');
+  const searchEl = document.getElementById('search');
+  const sortEl = document.getElementById('sort');
+
+  function faviconFor(url) {
+    return `https://www.google.com/s2/favicons?sz=64&domain=${url}`;
+  }
+
+  function highlight(text, q) {
+    if (!q) return text;
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+    return text.replace(re, '<mark>$1</mark>');
+  }
+
+  function render() {
+    const q = searchEl.value.trim().toLowerCase();
+    let items = sites.filter((s) => {
+      const catOk = activeCat === 'all' || s.category === activeCat;
+      const searchOk = !q || (
+        s.name.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q) ||
+        s.tags.some((t) => t.toLowerCase().includes(q)) ||
+        s.url.toLowerCase().includes(q)
+      );
+      return catOk && searchOk;
+    });
+
+    const sort = sortEl.value;
+    if (sort === 'az') items.sort((a, b) => a.name.localeCompare(b.name));
+    else if (sort === 'new') items.reverse();
+
+    grid.innerHTML = '';
+    if (!items.length) {
+      empty.classList.remove('hidden');
+      info.textContent = q ? `No matches for "${searchEl.value}"` : 'No sites in this category yet';
+      return;
+    }
+    empty.classList.add('hidden');
+    info.textContent = q
+      ? `${items.length} result${items.length === 1 ? '' : 's'} for "${searchEl.value}"`
+      : `Showing ${items.length} site${items.length === 1 ? '' : 's'}`;
+
+    items.forEach((s, i) => {
+      const cat = categories.find((c) => c.id === s.category);
+      const el = document.createElement('a');
+      el.href = `https://${s.url}`;
+      el.target = '_blank';
+      el.rel = 'noopener';
+      el.className = 'card fade group block bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-5 hover:border-stone-400 dark:hover:border-stone-600 hover:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.5)]';
+      el.style.animationDelay = (i * 20) + 'ms';
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 grid place-items-center overflow-hidden">
+              <img src="${faviconFor(s.url)}" alt="" class="w-6 h-6" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div>
+              <div class="font-semibold tracking-tight leading-tight">${highlight(s.name, q)}</div>
+              <div class="text-xs text-stone-500 mt-0.5">${s.url}</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-600 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </div>
+        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">${highlight(s.desc, q)}</p>
+        <div class="mt-4 flex items-center justify-between">
+          <span class="text-xs font-medium px-2 py-1 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">${cat ? cat.label : s.category}</span>
+          <div class="flex gap-1.5">
+            ${s.tags.slice(0,2).map(t => `<span class="text-[11px] text-stone-500">#${t}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      grid.appendChild(el);
+    });
+  }
+  render();
+
+  // ---- SEARCH / SORT ----
+  let debounceT;
+  searchEl.addEventListener('input', () => {
+    clearTimeout(debounceT);
+    debounceT = setTimeout(render, 120);
+  });
+  sortEl.addEventListener('change', render);
+
+  document.querySelectorAll('.suggest').forEach((b) => {
+    b.addEventListener('click', () => {
+      searchEl.value = b.textContent.trim();
+      activeCat = 'all';
+      updateTabs();
+      render();
+      document.getElementById('directory').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // ⌘K focus
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchEl.focus();
+      searchEl.select();
+    }
+  });
+
+  // ---- POPULAR ----
+  const popEl = document.getElementById('popularGrid');
+  popular.forEach((p) => {
+    const el = document.createElement('button');
+    el.className = 'card text-left group bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-5 hover:border-stone-400 dark:hover:border-stone-600';
+    el.innerHTML = `
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-medium uppercase tracking-widest text-orange-600">Popular search</div>
+        <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-600 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </div>
+      <div class="mt-3 font-semibold text-lg tracking-tight">${p.label}</div>
+      <div class="text-sm text-stone-500 mt-1">${p.desc}</div>
+    `;
+    el.addEventListener('click', () => {
+      searchEl.value = p.q;
+      activeCat = 'all';
+      updateTabs();
+      render();
+      document.getElementById('directory').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    popEl.appendChild(el);
+  });
+</script>
+</body>
+</html>
